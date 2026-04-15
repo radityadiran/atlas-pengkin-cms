@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMS Pengelolaan Kinerja — INA Digital Edu</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- ══ SIDEBAR ══ -->
+  <div class="sidebar">
+    <div class="sb-hd">
+      <div class="sb-logo">CMS Kinerja</div>
+      <div class="sb-sub">INA Digital Edu · Admin</div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-lbl">Konfigurasi</div>
+      <div class="nav-it active" data-nav="aktor"       onclick="navTo('aktor',this)">
+        <span class="nav-dot"></span>Role &amp; Aktor
+      </div>
+      <div class="nav-it" data-nav="perencanaan" onclick="navTo('perencanaan',this)">
+        <span class="nav-dot"></span>Konfigurasi Perencanaan
+      </div>
+      <div class="nav-it" data-nav="pelaksanaan" onclick="navTo('pelaksanaan',this)">
+        <span class="nav-dot"></span>Konfigurasi Pelaksanaan
+      </div>
+      <div class="nav-it" data-nav="penilaian"   onclick="navTo('penilaian',this)">
+        <span class="nav-dot"></span>Konfigurasi Penilaian
+      </div>
+    </div>
+    <div class="nav-div"></div>
+    <div class="nav-grp">
+      <div class="nav-lbl">Lainnya</div>
+      <div class="nav-it" data-nav="preview" onclick="navTo('preview',this)">
+        <span class="nav-dot"></span>Preview Form
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-t" id="tt">Role &amp; Aktor</div>
+      <div class="topbar-s" id="ts">Kelola konfigurasi aktor Pengelolaan Kinerja</div>
+    </div>
+
+    <div class="content" id="content">
+
+      <!-- ─── A-01 Daftar Aktor ─── -->
+      <div class="sc active" id="sc-aktor">
+        <div class="toolbar">
+          <span class="toolbar-meta" id="aktor-meta"></span>
+          <button class="btn btn-primary btn-sm" onclick="openAktorForm(-1)">+ Tambah Aktor</button>
+        </div>
+        <div class="tw">
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Aktor</th><th>PPK</th><th>Tim Kinerja</th>
+                <th>Tugas Tambahan</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="aktor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── A-02/03 Form Aktor ─── -->
+      <div class="sc" id="sc-aktor-form">
+        <div class="bc">
+          <a onclick="show('aktor')">Role &amp; Aktor</a>
+          <span class="bc-sep">/</span>
+          <span id="af-crumb">Tambah Aktor Baru</span>
+        </div>
+        <div class="card">
+          <div class="card-t">Identitas Aktor</div>
+          <div class="frow">
+            <div class="fg">
+              <label class="flbl">Jabatan / Aktor</label>
+              <select class="fsel" id="af-jab">
+                <option value="">Pilih jabatan...</option>
+                <option>Guru</option>
+                <option>Kepala Sekolah</option>
+                <option>Pengawas Sekolah</option>
+                <option>GPK</option>
+                <option>Pamong Belajar</option>
+                <option>Penilik</option>
+                <option>Kepala SPNF</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label class="flbl">PPK (Pejabat Penilai Kinerja)</label>
+              <select class="fsel" id="af-ppk">
+                <option value="">Pilih PPK...</option>
+                <option>Kepala Sekolah</option>
+                <option>Kepala Dinas</option>
+                <option>Kepala SPNF</option>
+                <option>Dinas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label class="flbl">Memiliki Tim Kinerja?</label>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <button class="ro sel" id="ftk-no" onclick="selTK('no')" style="flex:1">
+                <input type="radio" name="ftk" checked>
+                <div><div class="ro-t">Tidak ada TK</div><div class="ro-s">PPK langsung menilai</div></div>
+              </button>
+              <button class="ro" id="ftk-yes" onclick="selTK('yes')" style="flex:1">
+                <input type="radio" name="ftk">
+                <div><div class="ro-t">Ada TK</div><div class="ro-s">TK membantu PPK mereview</div></div>
+              </button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label class="flbl">Status</label>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <button class="ro sel" id="fst-rencana" onclick="selStatus('rencana')" style="flex:1">
+                <input type="radio" name="fst" checked>
+                <div><div class="ro-t">Rencana</div><div class="ro-s">Belum live di platform</div></div>
+              </button>
+              <button class="ro" id="fst-aktif" onclick="selStatus('aktif')" style="flex:1">
+                <input type="radio" name="fst">
+                <div><div class="ro-t">Aktif</div><div class="ro-s">Live di platform</div></div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="factions">
+          <button class="btn" onclick="show('aktor')">Batal</button>
+          <button class="btn btn-primary" onclick="saveAktor()">Simpan Aktor</button>
+        </div>
+      </div>
+
+      <!-- ─── P-01 Daftar Perencanaan ─── -->
+      <div class="sc" id="sc-perencanaan">
+        <div style="font-size:11px;color:var(--text-sub);margin-bottom:12px">
+          Pilih aktor untuk dikonfigurasi
+        </div>
+        <div class="tw">
+          <table class="dt">
+            <thead>
+              <tr><th>Aktor</th><th>Tugas Tambahan</th><th>Approval</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="p-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── P-02 Detail Perencanaan ─── -->
+      <div class="sc" id="sc-p-detail">
+        <div class="bc">
+          <a onclick="show('perencanaan')">Konfigurasi Perencanaan</a>
+          <span class="bc-sep">/</span>
+          <span id="p-crumb"></span>
+        </div>
+
+        <!-- Dual-tab: Konfigurasi | Output JSON -->
+        <div class="tab-bar">
+          <button id="ptab-config" class="tab-btn active" onclick="switchPTab('config')">Konfigurasi</button>
+          <button id="ptab-output" class="tab-btn"        onclick="switchPTab('output')">Output JSON</button>
+        </div>
+
+        <!-- Validation banner (shared) -->
+        <div id="p-vbanner" class="vbanner">
+          <span>⚠</span>
+          <span>Opsi ini membutuhkan Tim Kinerja. Aktor ini tidak memiliki TK —
+            ubah di bagian Role &amp; Aktor terlebih dahulu.</span>
+        </div>
+
+        <!-- ── OUTPUT TAB ── -->
+        <div id="p-output-panel" style="display:none">
+          <div class="card">
+            <div class="card-t">
+              <span>Config payload</span>
+              <button class="btn btn-sm" id="copy-btn" onclick="copyPJSON()">Salin JSON</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-sub);margin-bottom:12px">
+              Generated dari konfigurasi aktif. Update otomatis saat konfigurasi berubah.
+            </div>
+            <pre id="p-json-out"
+                 style="background:var(--surface-sub);border:1px solid var(--border);
+                        border-radius:var(--r-md);padding:14px;font-size:11px;font-family:monospace;
+                        line-height:1.6;overflow-x:auto;white-space:pre-wrap;
+                        color:var(--text);margin:0"></pre>
+          </div>
+          <div class="card">
+            <div class="card-t" style="margin-bottom:8px">Data dependencies</div>
+            <div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
+              Field-field yang sumber datanya bukan dari CMS ini.
+            </div>
+            <div id="p-deps-out"></div>
+          </div>
+        </div>
+
+        <!-- ── CONFIG TAB ── -->
+        <div id="p-config-panel">
+          <!-- Komponen -->
+          <div class="card">
+            <div class="card-t">Komponen Perencanaan</div>
+
+            <!-- Tugas Tambahan toggle -->
+            <div class="tr-row">
+              <div class="tr-lbl">
+                <span class="tr-title">Tugas Pokok &amp; Tugas Tambahan</span>
+                <span class="tr-hint">Jika aktif, derived ke Pelaksanaan dan Penilaian</span>
+              </div>
+              <button class="tog off" id="p-tt-tog" onclick="togClick(this)"></button>
+            </div>
+
+            <!-- Praktik Kinerja — accordion -->
+            <div class="acc-hd" onclick="togAcc('pk-ind')">
+              <div class="tr-lbl">
+                <span class="tr-title">
+                  Praktik Kinerja<span class="tag-always">Selalu aktif</span>
+                </span>
+                <span class="tr-hint" id="pk-count-hint"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:11px;color:var(--blue)">Edit indikator</span>
+                <span class="acc-arr" id="arr-pk-ind">▾</span>
+                <button class="tog always" onclick="event.stopPropagation()"></button>
+              </div>
+            </div>
+            <div class="acc-body" id="acc-pk-ind">
+              <div style="background:var(--surface-sub);border-radius:var(--r-md);
+                          padding:14px;margin:10px 0">
+                <div id="pk-list"></div>
+                <button class="pk-add-btn" onclick="openPKEditor(-1)" style="margin-top:8px">
+                  + Tambah indikator
+                </button>
+
+                <!-- Inline PK editor -->
+                <div class="pk-editor" id="pk-editor" style="margin-top:10px">
+                  <div class="pk-editor-hd">
+                    <span class="pk-editor-title" id="pk-editor-title">Tambah Indikator Baru</span>
+                    <button class="btn btn-ghost btn-sm" onclick="closePKEditor()">✕</button>
+                  </div>
+                  <div class="frow" style="margin-bottom:10px">
+                    <div class="fg" style="margin-bottom:0">
+                      <label class="flbl">Judul Indikator</label>
+                      <input class="finp" id="pk-f-title" placeholder="cth. Keteraturan Suasana Kelas">
+                    </div>
+                    <div class="fg" style="margin-bottom:0">
+                      <label class="flbl">Label Dimensi</label>
+                      <input class="finp" id="pk-f-dim"   placeholder="cth. Dimensi: Manajemen Kelas">
+                    </div>
+                  </div>
+                  <div class="fg" style="margin-bottom:10px">
+                    <label class="flbl">Deskripsi</label>
+                    <textarea class="ftxt" id="pk-f-desc" placeholder="Deskripsi singkat..."></textarea>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="btn" onclick="closePKEditor()">Batal</button>
+                    <button class="btn btn-primary" onclick="savePKItem()">Simpan</button>
+                    <button class="btn btn-danger btn-sm" id="pk-del-btn"
+                            style="margin-left:auto;display:none" onclick="deletePKItem()">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Always-active rows -->
+            <div class="tr-row">
+              <div class="tr-lbl">
+                <span class="tr-title">Perilaku Kerja<span class="tag-always">Selalu aktif</span></span>
+              </div>
+              <button class="tog always"></button>
+            </div>
+            <div class="tr-row" style="border-bottom:none">
+              <div class="tr-lbl">
+                <span class="tr-title">Pengembangan Kompetensi<span class="tag-always">Selalu aktif</span></span>
+              </div>
+              <button class="tog always"></button>
+            </div>
+          </div>
+
+          <!-- Approval -->
+          <div class="card">
+            <div class="card-t">Approval Perencanaan</div>
+            <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px">
+              Siapa yang terlibat dalam proses persetujuan?
+            </div>
+            <button class="ro" id="ro-auto_approve" onclick="selApproval('auto_approve')">
+              <input type="radio" name="appr">
+              <div>
+                <div class="ro-t">Auto approve</div>
+                <div class="ro-s">Langsung disetujui — tidak ada review manual</div>
+              </div>
+            </button>
+            <button class="ro" id="ro-ppk_only" onclick="selApproval('ppk_only')">
+              <input type="radio" name="appr">
+              <div>
+                <div class="ro-t">PPK saja</div>
+                <div class="ro-s">PPK langsung review dan approve tanpa TK</div>
+              </div>
+            </button>
+            <button class="ro" id="ro-tk_assisted_ppk" onclick="selApproval('tk_assisted_ppk')">
+              <input type="radio" name="appr">
+              <div>
+                <div class="ro-t">TK membantu PPK review</div>
+                <div class="ro-s">TK bisa screening dan rekomendasikan "lanjut" atau "minta revisi" — PPK yang approve</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Menyepakati -->
+          <div class="card" id="sepakat-card">
+            <div class="card-t">
+              Menyepakati Perencanaan
+              <span style="font-size:11px;font-weight:400;color:var(--text-sub)">
+                — nonaktif jika Auto approve
+              </span>
+            </div>
+            <button class="ro" id="rs-pegawai" onclick="selSepakat('pegawai')">
+              <input type="radio" name="sep" checked>
+              <div>
+                <div class="ro-t">Oleh Pegawai</div>
+                <div class="ro-s">Pegawai yang menginisiasi kesepakatan</div>
+              </div>
+            </button>
+            <button class="ro" id="rs-atasan" onclick="selSepakat('atasan')">
+              <input type="radio" name="sep">
+              <div>
+                <div class="ro-t">Oleh TK &amp; PPK</div>
+                <div class="ro-s">Penilai yang mengonfirmasi kesepakatan</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="factions">
+            <button class="btn" onclick="show('perencanaan')">Batal</button>
+            <button class="btn btn-primary" id="p-save-btn" onclick="saveP()">Simpan</button>
+          </div>
+        </div><!-- /p-config-panel -->
+      </div><!-- /sc-p-detail -->
+
+      <!-- ─── L-01 Daftar Pelaksanaan ─── -->
+      <div class="sc" id="sc-pelaksanaan">
+        <div style="font-size:11px;color:var(--text-sub);margin-bottom:12px">
+          Pilih aktor untuk dikonfigurasi
+        </div>
+        <div class="tw">
+          <table class="dt">
+            <thead>
+              <tr><th>Aktor</th><th>Format Praktik Kinerja</th><th>Tugas Tambahan</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="l-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── L-02 Detail Pelaksanaan ─── -->
+      <div class="sc" id="sc-l-detail">
+        <div class="bc">
+          <a onclick="show('pelaksanaan')">Konfigurasi Pelaksanaan</a>
+          <span class="bc-sep">/</span>
+          <span id="l-crumb"></span>
+        </div>
+        <div class="card">
+          <div class="card-t">Praktik Kinerja</div>
+
+          <!-- Persiapan Observasi accordion -->
+          <div class="acc-hd" onclick="togAcc('persiapan')">
+            <div class="tr-lbl">
+              <span class="tr-title">Persiapan Observasi</span>
+              <span class="tr-hint">Expand untuk sub-field</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="acc-arr" id="arr-persiapan">▾</span>
+              <button class="tog off" onclick="event.stopPropagation();togClick(this)"></button>
+            </div>
+          </div>
+          <div class="acc-body" id="acc-persiapan">
+            <div class="acc-indent">
+              <div class="sub-tr">
+                <div><span style="font-size:12px">Indikator pilihan &amp; target perilaku</span>
+                  <span class="chip chip-data">berdasarkan konten</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <div class="sub-tr">
+                <div><span style="font-size:12px">Upaya mempelajari</span>
+                  <span class="chip chip-free">free text</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <div class="sub-tr">
+                <div><span style="font-size:12px">3 Tantangan</span>
+                  <span class="chip chip-free">free text</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <div class="sub-tr">
+                <div><span style="font-size:12px">Isu pendampingan</span>
+                  <span class="chip chip-free">free text</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <div class="sub-tr">
+                <div><span style="font-size:12px">1 Satuan pendampingan</span>
+                  <span class="chip chip-data">berdasarkan data</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <div class="sub-tr">
+                <div><span style="font-size:12px">Strategi pendampingan</span>
+                  <span class="chip chip-free">free text</span></div>
+                <button class="tog off" onclick="togClick(this)"></button>
+              </div>
+              <!-- Nested: Jadwal observasi -->
+              <div class="sub-tr" onclick="togAcc('jadwal')" style="cursor:pointer">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="acc-arr" id="arr-jadwal" style="font-size:10px">▾</span>
+                  <span style="font-size:12px">Jadwal observasi</span>
+                </div>
+                <button class="tog off" onclick="event.stopPropagation();togClick(this)"></button>
+              </div>
+              <div class="acc-body" id="acc-jadwal"
+                   style="padding-left:12px;border-left:2px solid var(--border)">
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Tanggal</span>
+                    <span class="chip chip-date">date</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Perangkat pendukung</span>
+                    <span class="chip chip-free">free text</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Catatan</span>
+                    <span class="chip chip-free">free text</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Jenjang</span>
+                    <span class="chip chip-hard">hardcode</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Kelas</span>
+                    <span class="chip chip-hard">hardcode</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+                <div class="sub-tr">
+                  <div><span style="font-size:11px">Mata pelajaran / modul proyek</span>
+                    <span class="chip chip-hard">hardcode</span></div>
+                  <button class="tog off" onclick="togClick(this)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tr-row">
+            <div class="tr-lbl"><span class="tr-title" id="l-obs-lbl">Observasi Praktik Kinerja</span></div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl"><span class="tr-title">Rencana Tindak Lanjut</span></div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl"><span class="tr-title">Upaya Tindak Lanjut</span></div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+          <div class="tr-row" style="border-bottom:none">
+            <div class="tr-lbl"><span class="tr-title">Refleksi Tindak Lanjut</span></div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t">Komponen Lainnya</div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Perilaku Kerja<span class="tag-always">Selalu aktif</span></span>
+            </div>
+            <button class="tog always"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Pengembangan Kompetensi<span class="tag-always">Selalu aktif</span></span>
+            </div>
+            <button class="tog always"></button>
+          </div>
+          <div class="tr-row" style="border-bottom:none">
+            <div class="tr-lbl">
+              <span class="tr-title">
+                Tugas Pokok &amp; Tugas Tambahan<span class="tag-derived">Dari Perencanaan</span>
+              </span>
+            </div>
+            <button class="tog derived off" id="l-tt-tog"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t">Penilai di Fase Pelaksanaan</div>
+          <div style="display:flex;gap:8px">
+            <button class="ro sel" id="lp-tk" onclick="selPenilai('tk')" style="flex:1">
+              <input type="radio" name="lp" checked>
+              <div>
+                <div class="ro-t">Tim Kinerja</div>
+                <div class="ro-s">TK memberikan rekomendasi penilaian</div>
+              </div>
+            </button>
+            <button class="ro" id="lp-ppk" onclick="selPenilai('ppk')" style="flex:1">
+              <input type="radio" name="lp">
+              <div>
+                <div class="ro-t">PPK Langsung</div>
+                <div class="ro-s">PPK yang menilai tanpa TK</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="factions">
+          <button class="btn" onclick="show('pelaksanaan')">Batal</button>
+          <button class="btn btn-primary"
+                  onclick="saveSimple('pelaksanaan','Konfigurasi Pelaksanaan berhasil disimpan.')">
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── N-01 Daftar Penilaian ─── -->
+      <div class="sc" id="sc-penilaian">
+        <div style="font-size:11px;color:var(--text-sub);margin-bottom:12px">
+          Pilih aktor untuk dikonfigurasi
+        </div>
+        <div class="tw">
+          <table class="dt">
+            <thead>
+              <tr><th>Aktor</th><th>Praktik Kinerja</th><th>Rekomendasi</th><th>PKO</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="n-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── N-02 Detail Penilaian ─── -->
+      <div class="sc" id="sc-n-detail">
+        <div class="bc">
+          <a onclick="show('penilaian')">Konfigurasi Penilaian</a>
+          <span class="bc-sep">/</span>
+          <span id="n-crumb"></span>
+        </div>
+        <div class="card">
+          <div class="card-t">Komponen Penilaian</div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Praktik Kinerja<span class="tag-always">Selalu aktif</span></span>
+            </div>
+            <button class="tog always"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Perilaku Kerja<span class="tag-always">Selalu aktif</span></span>
+            </div>
+            <button class="tog always"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Pengembangan Kompetensi<span class="tag-always">Selalu aktif</span></span>
+            </div>
+            <button class="tog always"></button>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">
+                Tugas Pokok &amp; Tugas Tambahan<span class="tag-derived">Dari Perencanaan</span>
+              </span>
+            </div>
+            <button class="tog derived off" id="n-tt-tog"></button>
+          </div>
+          <!-- Dokumen Akuntabilitas — khusus Pengawas Sekolah -->
+          <div class="tr-row" id="n-dokak-row" style="display:none;border-bottom:none">
+            <div class="tr-lbl">
+              <span class="tr-title">
+                Dokumen Akuntabilitas
+                <span style="font-size:10px;padding:1px 6px;border-radius:4px;
+                             background:var(--blue-bg);color:var(--blue-txt);
+                             font-weight:500;margin-left:4px">Khusus PS</span>
+              </span>
+              <span class="tr-hint">Dikonfirmasi TK — tidak dinilai, tidak di-upload</span>
+            </div>
+            <button class="tog on" onclick="togClick(this)"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t">Konfigurasi Tambahan</div>
+          <div class="tr-row">
+            <div class="tr-lbl">
+              <span class="tr-title">Ada rekomendasi penilaian?</span>
+              <span class="tr-hint">TK memberikan rekomendasi sebelum PPK menetapkan</span>
+            </div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+          <div class="tr-row" style="border-bottom:none">
+            <div class="tr-lbl">
+              <span class="tr-title">Ada PKO (Penilaian Kinerja Organisasi)?</span>
+            </div>
+            <button class="tog off" onclick="togClick(this)"></button>
+          </div>
+        </div>
+
+        <div class="factions">
+          <button class="btn" onclick="show('penilaian')">Batal</button>
+          <button class="btn btn-primary"
+                  onclick="saveSimple('penilaian','Konfigurasi Penilaian berhasil disimpan.')">
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── Preview Form ─── -->
+      <div class="sc" id="sc-preview">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <span style="font-size:11px;color:var(--text-sub)">Preview untuk:</span>
+          <select class="fsel" style="width:auto;font-size:12px" onchange="renderPreview(this.value)">
+            <option value="guru">Guru</option>
+            <option value="ks">Kepala Sekolah</option>
+            <option value="ps">Pengawas Sekolah</option>
+            <option value="gpk">GPK</option>
+          </select>
+          <span style="font-size:11px;color:var(--text-sub)">— Form Perencanaan Kinerja 2026</span>
+        </div>
+        <div id="preview-body"></div>
+      </div>
+
+      <!-- ─── Success ─── -->
+      <div class="sc" id="sc-success">
+        <div class="suc">
+          <div class="suc-icon">
+            <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+              <path d="M5 11l4.5 4.5L17 7" stroke="#27500A" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:6px">Konfigurasi tersimpan</div>
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:20px" id="suc-msg"></div>
+          <button class="btn btn-primary" id="suc-back">Kembali ke Daftar</button>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
